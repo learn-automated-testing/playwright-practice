@@ -13,12 +13,17 @@ test("the login form", async ({ page }) => {
 
 test("the login form with an error", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Username").fill("practice");
-  await page.getByLabel("Password", { exact: true }).fill("wrong");
-  await page.getByRole("button", { name: "Log in" }).click();
-  // Not getByRole("alert"): Next.js puts an invisible role="alert" (its route announcer) on every page,
-  // so that wait succeeded at once and the first baseline showed the button saying "Logging in…".
-  await expect(page.getByTestId("login-error")).toHaveText("Invalid username or password.");
+  // On a slow machine (Docker under emulation) the test can type before React has hydrated the form:
+  // the text is in the field, but not in React's state, and the form answers "Username is required."
+  // toPass repeats the whole interaction until the form gives the answer this test is about.
+  await expect(async () => {
+    await page.getByLabel("Username").fill("practice");
+    await page.getByLabel("Password", { exact: true }).fill("wrong");
+    await page.getByRole("button", { name: "Log in" }).click();
+    // Not getByRole("alert"): Next.js puts an invisible role="alert" (its route announcer) on every page,
+    // so that wait succeeded at once and the first baseline showed the button saying "Logging in…".
+    await expect(page.getByTestId("login-error")).toHaveText("Invalid username or password.", { timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
 
   await expect(page.getByTestId("login-form")).toHaveScreenshot("login-form-error.png");
 });
