@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { CheckoutDialog } from "./CheckoutDialog";
+import { ProductCard } from "./components/ProductCard";
+import { SiteNav } from "./components/SiteNav";
 
 /**
  * The shop page, kept thin: locators and the actions a user takes. No assertions about behaviour:
@@ -10,12 +12,14 @@ export class ShopPage {
   readonly resultsCount: Locator;
   readonly cartButton: Locator;
   readonly productsError: Locator;
+  readonly nav: SiteNav;
 
   constructor(readonly page: Page) {
     this.search = page.getByRole("textbox", { name: "Search for items" });
     this.resultsCount = page.getByTestId("results-count");
     this.cartButton = page.getByTestId("cart-button");
     this.productsError = page.getByTestId("products-error");
+    this.nav = new SiteNav(page);
   }
 
   async goto(): Promise<void> {
@@ -29,8 +33,13 @@ export class ShopPage {
     return this.page.getByTestId(/^product-\d+$/);
   }
 
+  /** The card whose heading is exactly this product name (not any card that mentions it). */
   card(name: string): Locator {
-    return this.cards().filter({ hasText: name });
+    return this.cards().filter({ has: this.page.getByRole("heading", { name, exact: true }) });
+  }
+
+  product(name: string): ProductCard {
+    return new ProductCard(this.card(name));
   }
 
   async searchFor(text: string): Promise<void> {
