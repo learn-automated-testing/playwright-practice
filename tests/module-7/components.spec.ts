@@ -1,3 +1,4 @@
+import { Pagination } from "../../src/pages/components/Pagination";
 import { expect, test } from "../fixtures/shop";
 
 // Module 7, "Page objects in depth": component objects (a product card, the detail modal, the navigation)
@@ -37,4 +38,11 @@ test("the same component works for every card", async ({ shop }) => {
 test("the navigation is a component every page can have", async ({ shop }) => {
   await shop.nav.goTo("Web Elements");
   await expect(shop.page).toHaveURL(/\/webelements/);
+});
+
+test("page 2 becomes the current page", async ({ shop }) => {
+  const pagination = new Pagination(shop.page);
+  await pagination.goTo(2);
+  await expect(pagination.current).toHaveAccessibleName("Page 2");
+  await expect(pagination.previous).toBeEnabled();
 });
