@@ -12,7 +12,16 @@ const walk = (suite, titles) => {
     for (const t of spec.tests ?? []) {
       if (t.status !== "unexpected" && t.status !== "flaky") continue;
       const failed = t.results.find((r) => r.status !== "passed" && r.status !== "skipped");
-      const message = (failed?.error?.message ?? "").replace(/\u001b\[[0-9;]*m/g, "").split("\n")[0].slice(0, 160);
+      // The first line alone ("expect(received).toBe(expected)") says little: keep the first three
+      // non-empty lines, which usually include Expected/Received or the locator.
+      const message = (failed?.error?.message ?? "")
+        .replace(/\u001b\[[0-9;]*m/g, "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(0, 3)
+        .join(" · ")
+        .slice(0, 240);
       problems.push(`| ${t.status === "flaky" ? "⚠️ flaky" : "❌ failed"} | ${t.projectName} | ${[...titles, spec.title].filter(Boolean).join(" › ")} | ${message.replace(/\|/g, "\\|")} |`);
     }
   }
@@ -25,7 +34,7 @@ const lines = [
   `✅ ${expected} passed · ❌ ${unexpected} failed · ⚠️ ${flaky} flaky · ⏭️ ${skipped} skipped · ${(duration / 1000).toFixed(0)} s`,
   "",
 ];
-if (problems.length) lines.push("| Status | Project | Test | First error line |", "|---|---|---|---|", ...problems, "");
+if (problems.length) lines.push("| Status | Project | Test | Error |", "|---|---|---|---|", ...problems, "");
 lines.push("Download **playwright-report** below for traces, screenshots and the full HTML report.", "");
 
 const out = lines.join("\n");
