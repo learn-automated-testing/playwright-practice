@@ -42,7 +42,7 @@ You need Node.js 22 or later.
 | Branch | What is broken |
 |---|---|
 | `exercise/debugging` | Five tests in `tests/module-3/`, each failing for a different reason (module 3, lesson 4) |
-| `exercise/flaky` | One test that passes on a fast laptop and fails or turns flaky in CI (module 7, lesson 5) |
+| `exercise/flaky` | One test that passes on a fast laptop and fails or turns flaky in CI (module 7, lesson 6) |
 
 ## Projects
 
