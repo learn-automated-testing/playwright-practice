@@ -28,8 +28,27 @@ You need Node.js 22 or later.
 | `src/` | Types and helpers (module 1) |
 | `tests/module-1/` | TypeScript for testers: tests without a browser |
 | `tests/module-2/` | First Playwright tests: shop and login |
+| `tests/module-3/` | Debugging: five tests that are broken on the `exercise/debugging` branch |
+| `tests/module-4/` | API tests against the Shop API (`*.api.spec.ts`) and a hybrid API + UI test |
+| `tests/fixtures/` | The `api` fixture: a fresh sandbox (`X-Session-Id`) for every test |
 
-`main` grows module by module. Each module also has a solution branch, `solution/module-N`, for the lesson exercises.
+`main` grows module by module and always passes. Exercise branches start from `main` with something broken on purpose:
+
+| Branch | What is broken |
+|---|---|
+| `exercise/debugging` | Five tests in `tests/module-3/`, each failing for a different reason (module 3, lesson 4) |
+
+## Projects
+
+| Project | Runs | Browser |
+|---|---|---|
+| `unit` | `tests/module-1/` | none |
+| `api` | `*.api.spec.ts` | none |
+| `chromium`, `firefox`, `webkit` | all other tests | one each |
+
+```bash
+npx playwright test --project=api   # only the API tests
+```
 
 ## Reports
 

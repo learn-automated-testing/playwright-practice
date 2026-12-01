@@ -2,8 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Every test runs against the public practice site.
- * Each browser context gets its own shop sandbox, so tests do not see each other's carts.
+ * Each browser context gets its own shop sandbox (a `shop_session` cookie), and every API test
+ * sends its own `X-Session-Id`, so tests never see each other's carts or orders.
  */
+const browserTests = { testIgnore: [/module-1\//, /\.api\.spec\.ts$/] };
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -21,10 +24,11 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    // Tests without a browser (module 1) run once, not per browser.
-    { name: "unit", testMatch: /module-1\/.*\.spec\.ts/ },
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /module-1\// },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] }, testIgnore: /module-1\// },
-    { name: "webkit", use: { ...devices["Desktop Safari"] }, testIgnore: /module-1\// },
+    // Tests without a browser run once, not once per browser.
+    { name: "unit", testMatch: /module-1\/.*\.spec\.ts$/ },
+    { name: "api", testMatch: /\.api\.spec\.ts$/ },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, ...browserTests },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] }, ...browserTests },
+    { name: "webkit", use: { ...devices["Desktop Safari"] }, ...browserTests },
   ],
 });
