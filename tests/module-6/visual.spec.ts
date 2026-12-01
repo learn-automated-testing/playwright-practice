@@ -16,7 +16,9 @@ test("the login form with an error", async ({ page }) => {
   await page.getByLabel("Username").fill("practice");
   await page.getByLabel("Password", { exact: true }).fill("wrong");
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  // Not getByRole("alert"): Next.js puts an invisible role="alert" (its route announcer) on every page,
+  // so that wait succeeded at once and the first baseline showed the button saying "Logging in…".
+  await expect(page.getByTestId("login-error")).toHaveText("Invalid username or password.");
 
   await expect(page.getByTestId("login-form")).toHaveScreenshot("login-form-error.png");
 });
