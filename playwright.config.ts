@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Each browser context gets its own shop sandbox (a `shop_session` cookie), and every API test
  * sends its own `X-Session-Id`, so tests never see each other's carts or orders.
  */
-const browserTests = { testIgnore: [/module-1\//, /\.api\.spec\.ts$/, /with-cart\.spec\.ts$/] };
+const browserTests = { testIgnore: [/module-1\//, /module-6\//, /\.api\.spec\.ts$/, /with-cart\.spec\.ts$/] };
 
 export default defineConfig({
   testDir: "./tests",
@@ -18,6 +18,8 @@ export default defineConfig({
     ["json", { outputFile: "test-results/results.json" }],
     ["junit", { outputFile: "test-results/junit.xml" }],
   ],
+  // One baseline per screenshot, without the platform in the name: baselines are only made on Linux (module 6).
+  snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
   use: {
     baseURL: process.env.BASE_URL ?? "https://practiceautomatedtesting.com",
     trace: "on-first-retry",
@@ -35,6 +37,8 @@ export default defineConfig({
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: "playwright/.auth/shop-with-cart.json" },
     },
+    // Module 6: visual tests, Chromium only, in the Playwright Docker image.
+    { name: "visual", testMatch: /module-6\/.*\.spec\.ts$/, use: { ...devices["Desktop Chrome"] } },
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, ...browserTests },
     { name: "firefox", use: { ...devices["Desktop Firefox"] }, ...browserTests },
     { name: "webkit", use: { ...devices["Desktop Safari"] }, ...browserTests },

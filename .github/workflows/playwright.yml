@@ -9,14 +9,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The same image (and Playwright version) the visual baselines were made in: browsers included.
+    # Keep the tag equal to @playwright/test in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps
       - run: npm run typecheck
       - run: npm run lint
       - run: npx playwright test

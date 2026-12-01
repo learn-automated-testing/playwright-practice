@@ -31,6 +31,7 @@ You need Node.js 22 or later.
 | `tests/module-3/` | Debugging: five tests that are broken on the `exercise/debugging` branch |
 | `tests/module-4/` | API tests against the Shop API (`*.api.spec.ts`) and a hybrid API + UI test |
 | `tests/module-5/` | Network mocking: empty and error states, a failing checkout, slow responses, HAR replay |
+| `tests/module-6/` | Visual tests: baselines in `tests/__screenshots__/`, made in Docker |
 | `tests/fixtures/` | The `api` fixture: a fresh sandbox (`X-Session-Id`) for every test |
 | `tests/module-4/*.setup.ts` | Saves a prepared shop session for the `with-cart` project |
 
@@ -65,3 +66,14 @@ Every run writes three reports:
 npm run typecheck   # TypeScript
 npm run lint        # includes no-floating-promises: a forgotten await is an error
 ```
+
+## Visual tests
+
+Screenshots differ per operating system, so the baselines are made and compared in the official Playwright Docker image (Linux, amd64), the same image CI runs in. You need Docker:
+
+```bash
+npm run test:visual:update   # make or refresh the baselines in tests/__screenshots__/
+npm run test:visual          # compare
+```
+
+Outside Docker, on macOS or Windows, the visual tests are skipped. Keep the image tag in `package.json` and the workflow equal to the `@playwright/test` version.
