@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:visual": "docker run --rm --ipc=host --platform linux/amd64 -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test --project=visual",
-    "test:visual:update": "docker run --rm --ipc=host --platform linux/amd64 -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test --project=visual --update-snapshots"
+    "test:visual:update": "docker run --rm --ipc=host --platform linux/amd64 -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test --project=visual --update-snapshots",
+    "test:smoke": "playwright test --grep @smoke --project=api --project=chromium"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

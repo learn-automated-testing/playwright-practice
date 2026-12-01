@@ -3,7 +3,7 @@ import { expect, test } from "../fixtures/api";
 
 // Module 4: the Shop API, no browser. Every test gets its own sandbox from the `api` fixture.
 
-test("lists products, page by page", async ({ api }) => {
+test("lists products, page by page", { tag: "@smoke" }, async ({ api }) => {
   const response = await api.get("products", { params: { limit: 4, page: 1 } });
   expect(response.status()).toBe(200);
 

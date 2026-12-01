@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/login");
 });
 
-test("the practice user logs in and out", async ({ page }) => {
+test("the practice user logs in and out", { tag: "@smoke" }, async ({ page }) => {
   await page.getByLabel("Username").fill("practice");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();

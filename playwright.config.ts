@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { BASE_URL } from "./src/env";
 
 /**
  * Every test runs against the public practice site.
@@ -12,16 +13,19 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: [
-    ["list"],
-    ["html", { open: "never" }],
-    ["json", { outputFile: "test-results/results.json" }],
-    ["junit", { outputFile: "test-results/junit.xml" }],
-  ],
+  // In CI every shard writes a blob report; one job merges them into HTML, JSON and JUnit (module 8).
+  reporter: process.env.CI
+    ? [["list"], ["blob"]]
+    : [
+        ["list"],
+        ["html", { open: "never" }],
+        ["json", { outputFile: "test-results/results.json" }],
+        ["junit", { outputFile: "test-results/junit.xml" }],
+      ],
   // One baseline per screenshot, without the platform in the name: baselines are only made on Linux (module 6).
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
   use: {
-    baseURL: process.env.BASE_URL ?? "https://practiceautomatedtesting.com",
+    baseURL: BASE_URL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },

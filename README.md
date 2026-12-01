@@ -17,6 +17,7 @@ npm test                 # all tests, all browsers
 npm run test:chromium    # one browser
 npm run test:ui          # UI mode
 npm run report           # open the last HTML report
+npm run test:smoke       # only the tests tagged @smoke, API and Chromium
 ```
 
 You need Node.js 22 or later.
@@ -32,14 +33,16 @@ You need Node.js 22 or later.
 | `tests/module-4/` | API tests against the Shop API (`*.api.spec.ts`) and a hybrid API + UI test |
 | `tests/module-5/` | Network mocking: empty and error states, a failing checkout, slow responses, HAR replay |
 | `tests/module-6/` | Visual tests: baselines in `tests/__screenshots__/`, made in Docker |
+| `tests/module-7/` | The framework: page objects (`src/pages/`) and fixtures (`tests/fixtures/shop.ts`) |
 | `tests/fixtures/` | The `api` fixture: a fresh sandbox (`X-Session-Id`) for every test |
 | `tests/module-4/*.setup.ts` | Saves a prepared shop session for the `with-cart` project |
 
-`main` grows module by module and always passes. Exercise branches start from `main` with something broken on purpose:
+`main` grows module by module and always passes. Exercise branches start from `main` with something broken on purpose, so **their CI runs are red on purpose**:
 
 | Branch | What is broken |
 |---|---|
 | `exercise/debugging` | Five tests in `tests/module-3/`, each failing for a different reason (module 3, lesson 4) |
+| `exercise/flaky` | One test that passes on a fast laptop and fails or turns flaky in CI (module 7, lesson 5) |
 
 ## Projects
 
@@ -77,3 +80,10 @@ npm run test:visual          # compare
 ```
 
 Outside Docker, on macOS or Windows, the visual tests are skipped. Keep the image tag in `package.json` and the workflow equal to the `@playwright/test` version.
+
+## CI
+
+`.github/workflows/playwright.yml` runs on every push, in the Playwright Docker image:
+
+1. **test**: the suite in two shards (`--shard=1/2` and `--shard=2/2`), side by side. Each shard writes a blob report.
+2. **report**: merges the blob reports into one HTML, JSON and JUnit report (`merge.config.ts`), writes a summary of failures and flaky tests to the run page (`scripts/summary.mjs`) and uploads everything as the `playwright-report` artifact.

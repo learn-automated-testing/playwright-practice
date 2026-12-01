@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId("products-loading")).toBeHidden();
 });
 
-test("the shop shows products with an Add to Cart button", async ({ page }) => {
+test("the shop shows products with an Add to Cart button", { tag: "@smoke" }, async ({ page }) => {
   const cards = page.getByTestId(/^product-\d+$/);
   await expect(cards.first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Add to Cart" }).first()).toBeEnabled();
