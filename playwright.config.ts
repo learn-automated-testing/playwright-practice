@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Each browser context gets its own shop sandbox (a `shop_session` cookie), and every API test
  * sends its own `X-Session-Id`, so tests never see each other's carts or orders.
  */
-const browserTests = { testIgnore: [/module-1\//, /\.api\.spec\.ts$/] };
+const browserTests = { testIgnore: [/module-1\//, /\.api\.spec\.ts$/, /with-cart\.spec\.ts$/] };
 
 export default defineConfig({
   testDir: "./tests",
@@ -27,6 +27,14 @@ export default defineConfig({
     // Tests without a browser run once, not once per browser.
     { name: "unit", testMatch: /module-1\/.*\.spec\.ts$/ },
     { name: "api", testMatch: /\.api\.spec\.ts$/ },
+    // Module 4, lesson 3: a setup project saves a session; `with-cart` starts every test from it.
+    { name: "setup", testMatch: /\.setup\.ts$/, use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "with-cart",
+      testMatch: /with-cart\.spec\.ts$/,
+      dependencies: ["setup"],
+      use: { ...devices["Desktop Chrome"], storageState: "playwright/.auth/shop-with-cart.json" },
+    },
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, ...browserTests },
     { name: "firefox", use: { ...devices["Desktop Firefox"] }, ...browserTests },
     { name: "webkit", use: { ...devices["Desktop Safari"] }, ...browserTests },

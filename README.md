@@ -31,6 +31,7 @@ You need Node.js 22 or later.
 | `tests/module-3/` | Debugging: five tests that are broken on the `exercise/debugging` branch |
 | `tests/module-4/` | API tests against the Shop API (`*.api.spec.ts`) and a hybrid API + UI test |
 | `tests/fixtures/` | The `api` fixture: a fresh sandbox (`X-Session-Id`) for every test |
+| `tests/module-4/*.setup.ts` | Saves a prepared shop session for the `with-cart` project |
 
 `main` grows module by module and always passes. Exercise branches start from `main` with something broken on purpose:
 
@@ -43,7 +44,7 @@ You need Node.js 22 or later.
 | Project | Runs | Browser |
 |---|---|---|
 | `unit` | `tests/module-1/` | none |
-| `api` | `*.api.spec.ts` | none |
+| `api` |
 | `chromium`, `firefox`, `webkit` | all other tests | one each |
 
 ```bash
