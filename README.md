@@ -30,6 +30,7 @@ You need Node.js 22 or later.
 | `tests/module-2/` | First Playwright tests: shop and login |
 | `tests/module-3/` | Debugging: five tests that are broken on the `exercise/debugging` branch |
 | `tests/module-4/` | API tests against the Shop API (`*.api.spec.ts`) and a hybrid API + UI test |
+| `tests/module-5/` | Network mocking: empty and error states, a failing checkout, slow responses, HAR replay |
 | `tests/fixtures/` | The `api` fixture: a fresh sandbox (`X-Session-Id`) for every test |
 | `tests/module-4/*.setup.ts` | Saves a prepared shop session for the `with-cart` project |
 
