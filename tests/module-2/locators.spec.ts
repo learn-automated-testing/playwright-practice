@@ -24,9 +24,13 @@ test.describe("the shop", () => {
     await expect(page.getByTestId("category-filter")).toBeVisible();
   });
 
-  test("icon text ends up in the accessible name", async ({ page }) => {
-    // The cart icon is a font ligature: the text "shopping_cart" is part of the button's name.
-    await expect(page.getByTestId("cart-button")).toHaveAccessibleName(/^shopping_cart\s*0 items/);
+  test("hidden icon text is not part of the accessible name", async ({ page }) => {
+    const cart = page.getByTestId("cart-button");
+    // The icon is a font ligature, <span aria-hidden="true">shopping_cart</span>: textContent includes it...
+    await expect(cart).toContainText("shopping_cart");
+    // ...the accessible name does not, because aria-hidden takes it out.
+    await expect(cart).toHaveAccessibleName(/^0 items\s*\$0\.00$/);
+    await expect(page.getByRole("button", { name: "shopping_cart" })).toHaveCount(0);
   });
 
   test("filter cards by their heading, not by any text", async ({ page }) => {
